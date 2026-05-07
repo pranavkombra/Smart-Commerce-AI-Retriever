@@ -1,4 +1,5 @@
 # main.py - Copy this EXACTLY for GitHub/Render/Replit
+import os
 from fastapi import FastAPI
 from sentence_transformers import SentenceTransformer
 import faiss
@@ -71,5 +72,5 @@ def evaluation():
         "production_score": "A+"
     }
 
-if name == "main":
+if __name__ == "__main__": 
     uvicorn.run(app, host="0.0.0.0", port=int(os.environ.get("PORT", 8000)))

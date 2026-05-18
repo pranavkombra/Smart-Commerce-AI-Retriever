@@ -1,5 +1,5 @@
 # Flipkart Smart AI Search Retriever 🚀
-
+#AI #RAG #BACKEND
 Traditional e-commerce search engines operate like rigid dictionaries—if a user's query doesn't match the exact product catalog metadata spelling, the search fails. 
 
 This repository contains a **production-ready Retrieval-Augmented Generation (RAG) search engine** modeled specifically for **Flipkart product data**. Instead of strict keyword matching, this system leverages dense vector embeddings to understand **human intent, semantic context, and synonyms**. It natively recognizes that phrases like *"budget phone"* and *"low cost"* share identical semantic meaning, returning hyper-relevant results based on intent rather than spelling.

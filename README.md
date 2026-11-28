@@ -1,100 +1,150 @@
-# Flipkart Smart AI Search Retriever 🚀
-#AI #RAG #BACKEND
-Traditional e-commerce search engines operate like rigid dictionaries—if a user's query doesn't match the exact product catalog metadata spelling, the search fails. 
+# 🚀 Flipkart Smart AI Search Retriever
 
-This repository contains a **production-ready Retrieval-Augmented Generation (RAG) search engine** modeled specifically for **Flipkart product data**. Instead of strict keyword matching, this system leverages dense vector embeddings to understand **human intent, semantic context, and synonyms**. It natively recognizes that phrases like *"budget phone"* and *"low cost"* share identical semantic meaning, returning hyper-relevant results based on intent rather than spelling.
+**Search by intent, not just keywords.** A Retrieval-Augmented Generation (RAG) search engine for Flipkart product data.
+
+`#AI` `#RAG` `#Backend`
+
+---
+
+## 📑 Table of Contents
+
+- [The Problem](#-the-problem)
+- [Key Features](#-key-features)
+- [Live Demo](#️-live-demo)
+- [Architecture](#️-architecture)
+- [How Retrieval Works](#-how-retrieval-works)
+- [Tech Stack](#️-tech-stack)
+- [Getting Started](#️-getting-started)
+
+---
+
+## 🎯 The Problem
+
+Traditional e-commerce search works like a rigid dictionary: if a query doesn't match the spelling in the product catalog, the search fails.
+
+This project uses **dense vector embeddings** to understand **intent, context, and synonyms**. For example, it recognizes that *"budget phone"* and *"low cost"* express a similar need, and ranks results by meaning.
+
+| Keyword search | Semantic search (this project) |
+|---|---|
+| Matches exact words | Matches meaning |
+| Misses synonyms | Understands synonyms |
+| Depends on catalog tags | Handles natural phrases such as *"cheap gaming setup"* |
 
 ---
 
 ## 🌟 Key Features
 
-- **Semantic Intent Recognition:** Understands conceptual queries (e.g., *"long battery life"*, *"cheap gaming setup"*) instead of relying on exact keyword tags.
-- **Production-Ready RAG Pipeline:** Combines efficient product data indexing with deep semantic retrieval for lightning-fast query processing.
-- **Direct Link Input Handling:** Built to parse, ingest, and match user-supplied contextual links into the query loop efficiently.
-- **Frictionless API Testing:** Simple URL-parameter query architecture makes integration effortless for external clients.
+| Feature | Description |
+|---|---|
+| 🧠 **Semantic intent recognition** | Understands conceptual queries such as *"long battery life"* without relying on exact keyword tags |
+| ⚡ **RAG pipeline** | Combines product data indexing with semantic retrieval for fast query processing |
+| 🔗 **Direct link input** | Parses, ingests, and matches user-supplied contextual links within the query flow |
+| 🧪 **Simple API testing** | Send a query through a single URL parameter |
 
 ---
 
-## 🕹️ Live Demo & API Testing
+## 🕹️ Live Demo
 
-You can test the semantic capabilities of the live production API immediately by appending your query directly to the endpoint using the `?query=` parameter.
+Add your search to the endpoint using the `?query=` parameter.
 
-* **Base Testing Link:** [Test the Live API Endpoint](https://lnkd.in/gfzxfuia)
-* **Example Query (Budget):** `https://lnkd.in/gfzxfuia?query=budget phone`
-* **Example Query (Battery):** `https://lnkd.in/gfzxfuia?query=long battery`
+**[▶ Try the Live API](https://lnkd.in/gfzxfuia)**
+
+| Use case | Example request |
+|---|---|
+| Budget | [`?query=budget%20phone`](https://lnkd.in/gfzxfuia?query=budget%20phone) |
+| Battery | [`?query=long%20battery`](https://lnkd.in/gfzxfuia?query=long%20battery) |
 
 ---
 
-## 🏗️ System Architecture
+## 🏗️ Architecture
 
-The pipeline uses a highly optimized architecture to ensure sub-second response times despite processing dense vector spaces:
-+-------------------------------------------------------------+
-|                     Flipkart Product Data                   |
-|              (Catalog Items / Contextual Links)             |
-+------------------------------+------------------------------+
-|
-Ingestion & Chunking
-|
-v
-+-------------------------------------------------------------+
-|                       Embedding Engine                      |
-|            (Converts Text/Metadata into Vectors)            |
-+------------------------------+------------------------------+
-|
-v
-+-------------------------------------------------------------+
-|                     Vector Database / Index                 |
-|             (Stores High-Dimensional Product Embeddings)    |
-+-------------------------------------------------------------+
-^
-|  Similarity Search
-|  (Cosine / Dot Product)
-+------------------------------+------------------------------+
-|                     RAG Search Controller                   |
-|        (Processes User Query -> Generates Dense Vector)     |
-+------------------------------+------------------------------+
-^
-|
-GET /?query=budget+phone (User Request)
-|
-+------------------------------+------------------------------+
-|                        Client / Frontend                    |
-|                (API Consumer / UI Presentation)             |
-+-------------------------------------------------------------+
+```mermaid
+flowchart TD
+    subgraph Indexing
+        A[Flipkart product data<br/>Catalog items and contextual links] --> B[Ingestion and chunking]
+        B --> C[Embedding engine<br/>Text and metadata to vectors]
+        C --> D[(Vector database / index)]
+    end
 
+    subgraph Querying
+        E[Client / Frontend] -->|GET /?query=budget+phone| F[RAG search controller<br/>Query to dense vector]
+        F -->|Similarity search<br/>cosine / dot product| D
+        D -->|Ranked matches| F
+        F -->|Response| E
+    end
+```
 
-### Retrieval Workflow:
-1. **Vectorization:** Product descriptions, specifications, and context from Flipkart data are embedded into high-dimensional vector spaces and indexed.
-2. **Query Processing:** When a user hits the endpoint (e.g., `?query=low cost`), the system converts the unstructured string into a dense vector embedding in real time.
-3. **Semantic Matching:** The engine performs a similarity search across the vector index to retrieve products that match the *intent* of the query, completely avoiding traditional keyword limitations.
-4. **Response Delivery:** The structured, ranked product matches are served back to the user instantly.
+---
+
+## 🔍 How Retrieval Works
+
+1. **Vectorization:** Product descriptions, specifications, and context are embedded as high-dimensional vectors and indexed.
+2. **Query processing:** A request such as `?query=low%20cost` is converted into a vector in real time.
+3. **Semantic matching:** A similarity search over the index finds products that match the intent of the query.
+4. **Response delivery:** Ranked product matches are returned to the client.
 
 ---
 
 ## 🛠️ Tech Stack
 
-- **Core Engine:** Python
-- **Framework:** Flask / FastAPI (for handling high-throughput semantic queries)
-- **Vector Storage:** Optimized Vector Indexing (e.g., FAISS / Chroma DB / Qdrant)
-- **Embedding Generation:** Sentence-Transformers / OpenAI Embeddings
-- **Data Source:** Flipkart Product Dataset Modeling
+| Layer | Technology |
+|---|---|
+| Language | Python |
+| API framework | Flask / FastAPI |
+| Vector storage | FAISS / Chroma DB / Qdrant |
+| Embeddings | Sentence-Transformers / OpenAI Embeddings |
+| Data | Flipkart product dataset modeling |
 
 ---
 
-## ⚙️ Local Setup & Installation
+## ⚙️ Getting Started
 
-### 1. Clone the Repository
+### Prerequisites
+
+- Python 3
+- pip
+- Git
+
+### 1. Clone the repository
+
 ```bash
-git clone [https://github.com/pranavkombra/Smart-Commerce-AI-Retriever.git](https://github.com/pranavkombra/Smart-Commerce-AI-Retriever.git)
+git clone https://github.com/pranavkombra/Smart-Commerce-AI-Retriever.git
 cd Smart-Commerce-AI-Retriever
-2. Set Up a Virtual Environment
-Bash
+```
+
+### 2. Create a virtual environment
+
+```bash
 python -m venv venv
-source venv/bin/activate  # On Windows use: venv\Scripts\activate
-3. Install Dependencies
-Bash
+source venv/bin/activate    # Windows: venv\Scripts\activate
+```
+
+### 3. Install dependencies
+
+```bash
 pip install -r requirements.txt
-4. Run the Engine Locally
-Bash
+```
+
+### 4. Run the app
+
+```bash
 python app.py
-The local server will start, allowing you to test queries at http://127.0.0.1:5000/?query=your_search_here.
+```
+
+### 5. Test a query
+
+Open this in your browser:
+
+```text
+http://127.0.0.1:5000/?query=budget%20phone
+```
+
+Or use `curl`:
+
+```bash
+curl "http://127.0.0.1:5000/?query=long%20battery"
+```
+
+---
+
+⭐ If you find this project useful, consider giving it a star.

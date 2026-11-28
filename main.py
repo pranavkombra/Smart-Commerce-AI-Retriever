@@ -37,6 +37,7 @@ def root():
 @app.get("/qa")
 def search(query: str):
     """Core RAG endpoint - companies LOVE this"""
+     start = time.perf_counter()
     query_embedding = model.encode([query])
     distances, indices = index.search(query_embedding.astype('float32'), k=1)
     result = docs[indices[0][0]]

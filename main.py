@@ -1,5 +1,6 @@
 # main.py - Copy this EXACTLY for GitHub/Render/Replit
 import os
+import time
 from fastapi import FastAPI
 from sentence_transformers import SentenceTransformer
 import faiss

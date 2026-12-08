@@ -23,10 +23,10 @@ docs = [
 ]
 
 # Build FAISS index
-    query_embedding = model.encode([query])
-    distances, indices = index.search(query_embedding.astype('float32'), k=1)
-    ...
-        "confidence": float(1/distances[0][0]),
+    embeddings = model.encode(docs, normalize_embeddings=True)
+dimension = embeddings.shape[1]
+index = faiss.IndexFlatIP(dimension)
+index.add(np.array(embeddings).astype('float32'))
 
 @app.get("/")
 def root():

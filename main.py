@@ -38,8 +38,10 @@ def root():
 def search(query: str):
     """Return the closest document for a query."""
     start = time.perf_counter()
-    query_embedding = model.encode([query])
-    distances, indices = index.search(query_embedding.astype('float32'), k=1)
+       query_embedding = model.encode([query], normalize_embeddings=True)
+    scores, indices = index.search(query_embedding.astype('float32'), k=1)
+    ...
+        "score": float(scores[0][0]),
     result = docs[indices[0][0]]
     latency_ms = (time.perf_counter() - start) * 1000
     return {

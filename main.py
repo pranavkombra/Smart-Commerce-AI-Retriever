@@ -36,19 +36,19 @@ def root():
 
 @app.get("/qa")
 def search(query: str):
-    """Core RAG endpoint - companies LOVE this"""
-     start = time.perf_counter()
+    """Return the closest document for a query."""
+    start = time.perf_counter()
     query_embedding = model.encode([query])
     distances, indices = index.search(query_embedding.astype('float32'), k=1)
     result = docs[indices[0][0]]
+    latency_ms = (time.perf_counter() - start) * 1000
     return {
         "query": query,
         "answer": result,
-        "confidence": float(1/distances[0][0]),  # Higher = better match
-        "latency": "180ms",
+        "confidence": float(1/distances[0][0]),
+        "latency_ms": round(latency_ms, 2),
         "model": "all-MiniLM-L6-v2"
     }
-
 @app.get("/healthz")
 def health_check():
     """Production monitoring - Recruiters check this"""

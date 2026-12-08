@@ -1,7 +1,7 @@
 # main.py - Copy this EXACTLY for GitHub/Render/Replit
 import os
 import time
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException, Query
 from sentence_transformers import SentenceTransformer
 import faiss
 import numpy as np
@@ -35,19 +35,30 @@ def root():
             "deployed_by": "You - Production AI Engineer"}
 
 @app.get("/qa")
-def search(query: str):
-    """Return the closest document for a query."""
+def retrieve(query: str, k: int):
+    query_embedding = model.encode([query], normalize_embeddings=True)
+    scores, indices = index.search(query_embedding.astype('float32'), k)
+    return [
+        {"document": docs[i], "score": float(s)}
+        for s, i in zip(scores[0], indices[0])
+    ]
+
+@app.get("/qa")
+def search(
+    query: str = Query(..., min_length=1, max_length=200),
+    top_k: int = Query(1, ge=1, le=5),
+):
+    """Return the closest documents for a query."""
+    if not query.strip():
+        raise HTTPException(status_code=422, detail="Query cannot be blank")
     start = time.perf_counter()
-       query_embedding = model.encode([query], normalize_embeddings=True)
-    scores, indices = index.search(query_embedding.astype('float32'), k=1)
-    ...
-        "score": float(scores[0][0]),
-    result = docs[indices[0][0]]
+    results = retrieve(query, top_k)
     latency_ms = (time.perf_counter() - start) * 1000
     return {
         "query": query,
-        "answer": result,
-        "confidence": float(1/distances[0][0]),
+        "answer": results[0]["document"],
+        "score": results[0]["score"],
+        "results": results,
         "latency_ms": round(latency_ms, 2),
         "model": "all-MiniLM-L6-v2"
     }

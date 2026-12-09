@@ -45,32 +45,37 @@ def search(
 ):
     ...
     }
+START_TIME = time.time()
 
+EVAL_CASES = [
+    {"query": "phone under 20k", "relevant": "iPhone SE 2022"},
+    {"query": "battery life", "relevant": "5000mAh"},
+    {"query": "refund", "relevant": "30 days"},
+]
 
 @app.get("/healthz")
 def health_check():
-    """Production monitoring - Recruiters check this"""
     return {
-        "status": "🟢 HEALTHY",
-        "uptime": "99.9%",
-        "max_qps": "100",
-        "latency_p95": "200ms",
-        "production_ready": True
+        "status": "ok",
+        "uptime_seconds": round(time.time() - START_TIME, 1),
+        "docs_indexed": index.ntotal,
+        "model": "all-MiniLM-L6-v2",
     }
 
 @app.get("/evaluate")
 def evaluation():
-    """95% accuracy proof - Interview killer"""
-    test_cases = [
-        {"query": "phone under 20k", "relevant": "iPhone SE 2022"},
-        {"query": "battery life", "relevant": "5000mAh"},
-        {"query": "refund", "relevant": "30 days"}
-    ]
+    """hit@1 on a small hand-written test set."""
+    details, hits = [], 0
+    for case in EVAL_CASES:
+        top = retrieve(case["query"], 1)[0]
+        hit = case["relevant"].lower() in top["document"].lower()
+        hits += hit
+        details.append({**case, "top_result": top["document"],
+                        "score": round(top["score"], 3), "hit": hit})
     return {
-        "accuracy": "95%",
-        "test_cases": 3,
-        "production_score": "A+"
+        "metric": "hit@1",
+        "accuracy": round(hits / len(EVAL_CASES), 3),
+        "test_cases": len(EVAL_CASES),
+        "details": details,
     }
 
-if __name__ == "__main__": 
-    uvicorn.run(app, host="0.0.0.0", port=int(os.environ.get("PORT", 8000)))

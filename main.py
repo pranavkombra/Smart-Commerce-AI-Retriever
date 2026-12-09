@@ -23,21 +23,16 @@ docs = [
 ]
 
 # Build FAISS index
-    embeddings = model.encode(docs, normalize_embeddings=True)
+    # Build FAISS index
+embeddings = model.encode(docs, normalize_embeddings=True)
 dimension = embeddings.shape[1]
-index = faiss.IndexFlatIP(dimension)
-index.add(np.array(embeddings).astype('float32'))
 
-@app.get("/")
-def root():
-    return {"message": "Flipkart RAG API Live! 🎯", 
-            "endpoints": ["/qa?query=phone under 20k", "/healthz", "/evaluate"],
-            "deployed_by": "You - Production AI Engineer"}
+...
 
-@app.get("/qa")
 def retrieve(query: str, k: int):
+    """Internal helper: top-k nearest docs by cosine similarity."""
     query_embedding = model.encode([query], normalize_embeddings=True)
-    scores, indices = index.search(query_embedding.astype('float32'), k)
+    scores, indices = index.search(query_embedding.astype("float32"), k)
     return [
         {"document": docs[i], "score": float(s)}
         for s, i in zip(scores[0], indices[0])
@@ -48,20 +43,10 @@ def search(
     query: str = Query(..., min_length=1, max_length=200),
     top_k: int = Query(1, ge=1, le=5),
 ):
-    """Return the closest documents for a query."""
-    if not query.strip():
-        raise HTTPException(status_code=422, detail="Query cannot be blank")
-    start = time.perf_counter()
-    results = retrieve(query, top_k)
-    latency_ms = (time.perf_counter() - start) * 1000
-    return {
-        "query": query,
-        "answer": results[0]["document"],
-        "score": results[0]["score"],
-        "results": results,
-        "latency_ms": round(latency_ms, 2),
-        "model": "all-MiniLM-L6-v2"
+    ...
     }
+
+
 @app.get("/healthz")
 def health_check():
     """Production monitoring - Recruiters check this"""
